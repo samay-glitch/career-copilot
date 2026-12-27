@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { LogOut, RefreshCw, Server, ShieldAlert, SunMoon, User } from 'lucide-react';
+import { LogOut, RefreshCw, Server, ShieldAlert, Sparkles, SunMoon, User } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -12,9 +12,11 @@ import {
 } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
 import { useBackendHealth } from '@/hooks/useBackendHealth';
+import { getAIUsageApi } from '@/services/aiService';
 import { extractApiErrorMessage } from '@/services/authService';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { useThemeStore } from '@/stores/useThemeStore';
+import type { AIUsageSummary } from '@/types/ai';
 
 export function SettingsPage() {
   const navigate = useNavigate();
@@ -38,6 +40,13 @@ export function SettingsPage() {
 
   const [profileError, setProfileError] = useState<string | null>(null);
   const [profileSuccess, setProfileSuccess] = useState<string | null>(null);
+  const [aiUsage, setAiUsage] = useState<AIUsageSummary | null>(null);
+
+  useEffect(() => {
+    void getAIUsageApi()
+      .then((data) => setAiUsage(data))
+      .catch(() => undefined);
+  }, []);
 
   useEffect(() => {
     if (user) {
@@ -316,6 +325,62 @@ export function SettingsPage() {
             </div>
           ) : (
             <p className="text-xs text-[var(--text-muted)]">Checking backend health...</p>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* AI Usage & Provider Status */}
+      <Card>
+        <CardHeader className="flex-row items-center justify-between">
+          <div>
+            <CardTitle>AI Assistant Usage &amp; Quotas</CardTitle>
+            <CardDescription>
+              Daily per-user request limits and provider availability
+            </CardDescription>
+          </div>
+          <Sparkles className="h-4 w-4 text-blue-500" />
+        </CardHeader>
+        <CardContent>
+          {!aiUsage ? (
+            <p className="text-xs text-[var(--text-muted)]">
+              Loading AI usage summary...
+            </p>
+          ) : (
+            <div className="space-y-4">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3">
+                  <p className="text-xs text-[var(--text-muted)]">Provider</p>
+                  <div className="mt-1.5 flex items-center gap-2">
+                    <span className="text-sm font-semibold text-[var(--text-primary)]">
+                      {aiUsage.provider} ({aiUsage.model})
+                    </span>
+                    <Badge variant={aiUsage.providerAvailable ? 'success' : 'warning'}>
+                      {aiUsage.providerAvailable ? 'Configured' : 'Key Missing'}
+                    </Badge>
+                  </div>
+                </div>
+
+                <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3">
+                  <p className="text-xs text-[var(--text-muted)]">Used Today</p>
+                  <p className="mt-1.5 text-sm font-semibold text-[var(--text-primary)]">
+                    {aiUsage.usedToday} / {aiUsage.dailyLimit} requests
+                  </p>
+                </div>
+
+                <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3">
+                  <p className="text-xs text-[var(--text-muted)]">Remaining Today</p>
+                  <p className="mt-1.5 text-sm font-semibold text-[var(--text-primary)]">
+                    {aiUsage.remainingToday} requests
+                  </p>
+                </div>
+              </div>
+
+              {!aiUsage.providerAvailable && (
+                <p className="text-xs text-amber-700 dark:text-amber-300">
+                  GEMINI_API_KEY is not configured on the backend. Deterministic resume parsing and job matching remain fully available.
+                </p>
+              )}
+            </div>
           )}
         </CardContent>
       </Card>

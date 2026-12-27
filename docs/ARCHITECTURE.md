@@ -77,6 +77,8 @@ Career Copilot is an npm-workspaces monorepo with a strict separation between th
   - For same-site deployments (e.g., `app.example.com` and `api.example.com`), `COOKIE_SAME_SITE=lax` and `COOKIE_SECURE=true` are recommended.
   - For cross-site deployments, set `COOKIE_SAME_SITE=none`, `COOKIE_SECURE=true`, and configure `CORS_ORIGIN` to the exact frontend origin(s).
 
-## Future AI Integration Architecture
+## AI Career Assistant Architecture (Phase 4)
 
-- All Gemini API calls will live strictly inside `backend/src/services/ai/` behind `authenticate` middleware so API keys remain server-side and all AI outputs are validated with Zod before persistence.
+- **Provider Abstraction (`services/ai/aiProvider.interface.ts`, `providerRegistry.ts`):** Defines a provider-agnostic `AIProvider` interface (`generateStructured`, `generateText`, `isAvailable`). `GeminiAIProvider` (`services/ai/gemini.provider.ts`) uses `@google/genai` on the backend only, enforces `AI_REQUEST_TIMEOUT_MS`, validates JSON outputs with Zod, and maps rate-limit, quota, timeout, and malformed-response errors to structured `AppError` codes.
+- **Usage Controls (`services/ai/aiUsage.service.ts`, `models/AIUsage.ts`):** Enforces per-user daily limits (`AI_DAILY_USER_LIMIT`), in-flight duplicate-request locks (`409 DUPLICATE_AI_REQUEST`), and `express-rate-limit` (`AI_RATE_LIMIT_MAX`). When Gemini is unavailable or quota is exhausted, deterministic resume parsing and job matching continue working without degradation.
+- **Factual Grounding:** System instructions prohibit inventing metrics, skills, or experience. AI tailoring and skill-gap features consume deterministic match results as their factual baseline and never automatically overwrite parsed resume data.

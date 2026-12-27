@@ -12,6 +12,7 @@ import { Link, useParams } from 'react-router-dom';
 import { EmptyState } from '@/components/common/EmptyState';
 import { LoadingState } from '@/components/common/LoadingState';
 import { AnalysisReport } from '@/components/jobs/AnalysisReport';
+import { JobAIInsightsSection } from '@/components/jobs/JobAIInsightsSection';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import {
@@ -459,6 +460,13 @@ export function JobDetailPage() {
       ) : selectedAnalysis ? (
         <AnalysisReport analysis={selectedAnalysis} />
       ) : null}
+
+      {/* AI Tailoring & Skill-Gap Insights */}
+      <JobAIInsightsSection
+        jobId={job.id}
+        jobTitle={job.title}
+        selectedResumeId={selectedResumeId}
+      />
 
       {/* Analysis History */}
       <Card>

@@ -42,6 +42,15 @@ const envSchema = z.object({
     .max(25 * 1024 * 1024)
     .default(5 * 1024 * 1024),
   RESUME_RATE_LIMIT_MAX: z.coerce.number().int().min(1).max(1000).default(30),
+  GEMINI_API_KEY: z
+    .string()
+    .trim()
+    .optional()
+    .transform((val) => (val && val.length > 0 ? val : undefined)),
+  GEMINI_MODEL: z.string().trim().min(1).default('gemini-2.5-flash'),
+  AI_REQUEST_TIMEOUT_MS: z.coerce.number().int().min(1000).max(120000).default(25000),
+  AI_DAILY_USER_LIMIT: z.coerce.number().int().min(1).max(500).default(30),
+  AI_RATE_LIMIT_MAX: z.coerce.number().int().min(1).max(500).default(15),
 });
 
 const parsed = envSchema.safeParse(process.env);

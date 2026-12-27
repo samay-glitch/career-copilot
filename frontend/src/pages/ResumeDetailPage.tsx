@@ -16,6 +16,7 @@ import {
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { EmptyState } from '@/components/common/EmptyState';
 import { LoadingState } from '@/components/common/LoadingState';
+import { ResumeAIReviewSection } from '@/components/resumes/ResumeAIReviewSection';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import {
@@ -972,6 +973,9 @@ export function ResumeDetailPage() {
           </CardContent>
         </Card>
       )}
+
+      {/* AI Resume Review */}
+      <ResumeAIReviewSection resumeId={resume.id} />
     </form>
   );
 }

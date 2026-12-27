@@ -46,3 +46,15 @@ export function createResumeRateLimiter(maxRequests = env.RESUME_RATE_LIMIT_MAX)
     ),
   });
 }
+
+export function createAIRateLimiter(maxRequests = env.AI_RATE_LIMIT_MAX) {
+  return rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: maxRequests,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: createRateLimitResponse(
+      'Too many AI requests. Please wait a moment and try again.',
+    ),
+  });
+}

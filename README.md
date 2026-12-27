@@ -2,24 +2,20 @@
 
 An AI-powered career and internship management SaaS built with a modular TypeScript monorepo (`frontend/` and `backend/`).
 
-> **Current Status:** Phase 3 complete (`v0.4.0`). Authentication, user profile management, deterministic Resume Intelligence (PDF/DOCX upload, parsing, editing), and Job Description Intelligence (job description parsing, explainable 5-dimension resume-to-job matching, analysis history, and job status tracking) are implemented and tested. Gemini AI workflows are planned for upcoming milestones.
+> **Current Status:** Phase 4 complete (`v0.5.0`). Full-stack authentication, Resume Intelligence (PDF/DOCX), Job Description Intelligence (explainable matching), and the AI-Powered Career Assistant (Gemini provider abstraction, AI resume review, bullet-point assistant, job-specific tailoring, skill-gap analysis, personalized learning roadmaps, conversational career chat, and usage quotas) are implemented and tested.
 
-## Implemented Features (Phases 1–3)
+## Implemented Features (Phases 1–4)
 
 - **Authentication & Sessions:** Registration, login, logout (single device & all devices), JWT access tokens (in-memory on frontend), and opaque refresh-token rotation stored as SHA-256 hashes in MongoDB.
-- **Resume Intelligence:** Multipart PDF/DOCX upload (5 MB max, extension + MIME + magic-byte validation), private local storage, deterministic text extraction (`pdf-parse` & `mammoth`), structured parsing (personal info, education, experience, projects, categorized skills), manual editing, primary resume management, and safe file deletion.
-- **Job Description Intelligence:** Save and edit job descriptions, deterministic extraction of required/preferred skills, qualifications, experience requirements, responsibilities, and keywords, explainable 0–100 resume-to-job compatibility scoring (Required Skills 40%, Preferred Skills 15%, Experience 20%, Education 15%, Keywords 10%), historical match analyses, and job status tracking (`saved`, `interested`, `applied`, `archived`).
-- **Security Controls:** `bcrypt` password hashing, Zod 4 request/env validation, `helmet` headers, explicit `CORS_ORIGIN` allowlist with credentials, `Origin`/`Referer` CSRF protection on cookie endpoints, per-user ownership enforcement across all resources, and `express-rate-limit`.
-- **Profile Management:** Authenticated `GET /api/v1/auth/me` and `PATCH /api/v1/auth/me` persisted in MongoDB.
-- **Frontend Shell & Guards:** Protected routes, public-only auth routes (`/login`, `/register`), automatic session restoration on reload via `/auth/refresh`, single-flight Axios 401 refresh & retry, multi-tab logout sync via `BroadcastChannel`, light/dark theme persistence, and responsive layout.
+- **Resume Intelligence:** Multipart PDF/DOCX upload (5 MB max, extension + MIME + magic-byte validation), private local storage, deterministic text extraction (`pdf-parse` & `mammoth`), structured parsing, manual editing, primary resume management, and safe file deletion.
+- **Job Description Intelligence:** Save and edit job descriptions, deterministic requirement extraction, explainable 0–100 resume-to-job compatibility scoring, historical match analyses, and job status tracking.
+- **AI-Powered Career Assistant (Gemini):** Modular `AIProvider` interface with `@google/genai`, Zod-validated structured JSON outputs, AI resume review & history, bullet-point assistant, job-specific resume tailoring, skill-gap analysis, task-tracked learning roadmaps, user-scoped conversational career chat, and per-user daily AI usage quotas.
+- **Security Controls:** `bcrypt` password hashing, Zod 4 validation, `helmet` headers, explicit `CORS_ORIGIN` allowlist with credentials, `Origin`/`Referer` CSRF protection on cookie endpoints, per-user ownership enforcement across all resources, backend-only AI keys, and `express-rate-limit`.
 
 ## Planned Features
 
-1. Gemini-powered contextual resume analysis
-2. Resume bullet point improvement assistant
-3. Full internship and job application tracker
-4. Interview and deadline tracking
-5. Skill gap identification and personalized learning roadmaps
+1. Full internship and job application tracker
+2. Interview and deadline tracking
 
 ## Technology Stack
 
@@ -65,6 +61,11 @@ cp backend/.env.example backend/.env
 - `RESUME_RATE_LIMIT_MAX` — Max resume uploads per 15 min (default: `30`)
 - `RESUME_STORAGE_DIR` — Private directory for uploaded resumes (default: `./storage/resumes`)
 - `RESUME_MAX_FILE_SIZE_BYTES` — Max upload size in bytes (default: `5242880` / 5 MB)
+- `GEMINI_API_KEY` — Gemini API key (backend-only; optional if using deterministic features only)
+- `GEMINI_MODEL` — Gemini model ID (default: `gemini-2.5-flash`)
+- `AI_REQUEST_TIMEOUT_MS` — Provider timeout in ms (default: `25000`)
+- `AI_DAILY_USER_LIMIT` — Per-user daily AI request cap (default: `30`)
+- `AI_RATE_LIMIT_MAX` — Max AI requests per 15 min (default: `15`)
 
 ## Development & Testing Commands
 
@@ -116,3 +117,24 @@ npm run test:backend
 | `POST` | `/jobs/:id/analyze` | Bearer JWT | Analyze selected resume against job |
 | `GET` | `/jobs/:id/analyses` | Bearer JWT | Retrieve historical analyses for a job |
 | `GET` | `/analyses/:id` | Bearer JWT | Retrieve a specific analysis report |
+| `POST` | `/ai/resumes/:resumeId/analyze` | Bearer JWT | Run AI resume review & store history |
+| `GET` | `/ai/resumes/:resumeId/analyses` | Bearer JWT | List AI review history for a resume |
+| `GET` | `/ai/resume-analyses/:id` | Bearer JWT | Retrieve a specific AI resume review |
+| `POST` | `/ai/bullets/generate` | Bearer JWT | Generate grounded bullet alternatives |
+| `GET` | `/ai/bullets/history` | Bearer JWT | List recent bullet generations |
+| `PATCH` | `/ai/bullets/:id/select` | Bearer JWT | Save selected bullet alternative |
+| `POST` | `/ai/jobs/:jobId/tailor` | Bearer JWT | Generate job-specific resume tailoring |
+| `GET` | `/ai/jobs/:jobId/tailor-history` | Bearer JWT | List tailoring history for a job |
+| `POST` | `/ai/jobs/:jobId/skill-gap` | Bearer JWT | Run AI-enhanced skill-gap analysis |
+| `POST` | `/ai/conversations` | Bearer JWT | Create career assistant conversation |
+| `GET` | `/ai/conversations` | Bearer JWT | List user's conversations |
+| `GET` | `/ai/conversations/:id` | Bearer JWT | Get conversation & messages |
+| `POST` | `/ai/conversations/:id/messages` | Bearer JWT | Send message with scoped user context |
+| `DELETE` | `/ai/conversations/:id` | Bearer JWT | Delete conversation |
+| `GET` | `/ai/usage` | Bearer JWT | Retrieve daily AI usage & quota status |
+| `POST` | `/roadmaps` | Bearer JWT | Generate personalized learning roadmap |
+| `GET` | `/roadmaps` | Bearer JWT | List user's learning roadmaps |
+| `GET` | `/roadmaps/:id` | Bearer JWT | Get roadmap details |
+| `PATCH` | `/roadmaps/:id` | Bearer JWT | Update roadmap metadata/stages |
+| `PATCH` | `/roadmaps/:id/progress` | Bearer JWT | Toggle task completion & progress |
+| `DELETE` | `/roadmaps/:id` | Bearer JWT | Delete learning roadmap |
