@@ -1,0 +1,36 @@
+import { rateLimit } from 'express-rate-limit';
+import { env } from '../config/env';
+
+function createRateLimitResponse(message: string) {
+  return {
+    success: false,
+    error: {
+      code: 'RATE_LIMIT_EXCEEDED',
+      message,
+    },
+  };
+}
+
+export function createAuthRateLimiter(maxRequests = env.AUTH_RATE_LIMIT_MAX) {
+  return rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: maxRequests,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: createRateLimitResponse(
+      'Too many authentication attempts. Please try again later.',
+    ),
+  });
+}
+
+export function createRefreshRateLimiter(maxRequests = env.REFRESH_RATE_LIMIT_MAX) {
+  return rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: maxRequests,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: createRateLimitResponse(
+      'Too many token refresh requests. Please try again later.',
+    ),
+  });
+}
