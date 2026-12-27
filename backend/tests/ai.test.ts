@@ -278,7 +278,7 @@ describe('Phase 4 — AI-Powered Resume & Career Assistant (/api/v1/ai & /api/v1
 
   describe('AI Provider Error & Validation Handling', () => {
     it('fails gracefully with 503 when GEMINI_API_KEY is missing', async () => {
-      const provider = new GeminiAIProvider(undefined, 'gemini-2.5-flash');
+      const provider = new GeminiAIProvider('', 'gemini-2.5-flash');
       expect(provider.isAvailable()).toBe(false);
       await expect(
         provider.generateText({ systemInstruction: 'test', prompt: 'hello' }),

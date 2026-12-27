@@ -61,7 +61,7 @@ cp backend/.env.example backend/.env
 - `RESUME_RATE_LIMIT_MAX` — Max resume uploads per 15 min (default: `30`)
 - `RESUME_STORAGE_DIR` — Private directory for uploaded resumes (default: `./storage/resumes`)
 - `RESUME_MAX_FILE_SIZE_BYTES` — Max upload size in bytes (default: `5242880` / 5 MB)
-- `GEMINI_API_KEY` — Gemini API key (backend-only; optional if using deterministic features only)
+- `GEMINI_API_KEY` — Gemini API key from Google AI Studio (backend-only; set in `backend/.env`, never commit `.env` or expose in `frontend/`). Copy `backend/.env.example` (`GEMINI_API_KEY=your_gemini_api_key_here`) and replace with your key. Leave blank to run deterministic features only.
 - `GEMINI_MODEL` — Gemini model ID (default: `gemini-2.5-flash`)
 - `AI_REQUEST_TIMEOUT_MS` — Provider timeout in ms (default: `25000`)
 - `AI_DAILY_USER_LIMIT` — Per-user daily AI request cap (default: `30`)
