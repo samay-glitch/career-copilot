@@ -2,24 +2,24 @@
 
 An AI-powered career and internship management SaaS built with a modular TypeScript monorepo (`frontend/` and `backend/`).
 
-> **Current Status:** Phase 2 complete (`v0.3.0`). Authentication, user profile management, and deterministic Resume Intelligence (PDF/DOCX upload, private storage, text extraction, structured section parsing, manual editing, primary selection, and safe deletion) are implemented and tested. Job matching and Gemini AI workflows are planned for upcoming milestones.
+> **Current Status:** Phase 3 complete (`v0.4.0`). Authentication, user profile management, deterministic Resume Intelligence (PDF/DOCX upload, parsing, editing), and Job Description Intelligence (job description parsing, explainable 5-dimension resume-to-job matching, analysis history, and job status tracking) are implemented and tested. Gemini AI workflows are planned for upcoming milestones.
 
-## Implemented Features (Phases 1–2)
+## Implemented Features (Phases 1–3)
 
 - **Authentication & Sessions:** Registration, login, logout (single device & all devices), JWT access tokens (in-memory on frontend), and opaque refresh-token rotation stored as SHA-256 hashes in MongoDB.
 - **Resume Intelligence:** Multipart PDF/DOCX upload (5 MB max, extension + MIME + magic-byte validation), private local storage, deterministic text extraction (`pdf-parse` & `mammoth`), structured parsing (personal info, education, experience, projects, categorized skills), manual editing, primary resume management, and safe file deletion.
-- **Security Controls:** `bcrypt` password hashing, Zod 4 request/env validation, `helmet` headers, explicit `CORS_ORIGIN` allowlist with credentials, `Origin`/`Referer` CSRF protection on cookie endpoints, per-user ownership enforcement, and `express-rate-limit` on auth/refresh/resume endpoints.
+- **Job Description Intelligence:** Save and edit job descriptions, deterministic extraction of required/preferred skills, qualifications, experience requirements, responsibilities, and keywords, explainable 0–100 resume-to-job compatibility scoring (Required Skills 40%, Preferred Skills 15%, Experience 20%, Education 15%, Keywords 10%), historical match analyses, and job status tracking (`saved`, `interested`, `applied`, `archived`).
+- **Security Controls:** `bcrypt` password hashing, Zod 4 request/env validation, `helmet` headers, explicit `CORS_ORIGIN` allowlist with credentials, `Origin`/`Referer` CSRF protection on cookie endpoints, per-user ownership enforcement across all resources, and `express-rate-limit`.
 - **Profile Management:** Authenticated `GET /api/v1/auth/me` and `PATCH /api/v1/auth/me` persisted in MongoDB.
 - **Frontend Shell & Guards:** Protected routes, public-only auth routes (`/login`, `/register`), automatic session restoration on reload via `/auth/refresh`, single-flight Axios 401 refresh & retry, multi-tab logout sync via `BroadcastChannel`, light/dark theme persistence, and responsive layout.
 
 ## Planned Features
 
-1. Job description matching and ATS scoring
-2. Gemini-powered contextual resume analysis
-3. Resume bullet point improvement assistant
-4. Internship and job application tracking
-5. Interview and deadline tracking
-6. Skill gap identification and personalized learning roadmaps
+1. Gemini-powered contextual resume analysis
+2. Resume bullet point improvement assistant
+3. Full internship and job application tracker
+4. Interview and deadline tracking
+5. Skill gap identification and personalized learning roadmaps
 
 ## Technology Stack
 
@@ -107,3 +107,12 @@ npm run test:backend
 | `PATCH` | `/resumes/:id/analysis` | Bearer JWT | Manually update parsed resume sections |
 | `PATCH` | `/resumes/:id/primary` | Bearer JWT | Set a resume as the user's primary resume |
 | `DELETE` | `/resumes/:id` | Bearer JWT | Delete a resume and its private stored file |
+| `POST` | `/jobs` | Bearer JWT | Create job description & extract requirements |
+| `GET` | `/jobs` | Bearer JWT | List saved jobs (supports `status` & `search`) |
+| `GET` | `/jobs/:id` | Bearer JWT | Retrieve job details & extracted requirements |
+| `PATCH` | `/jobs/:id` | Bearer JWT | Update job details (re-parses if description changes) |
+| `PATCH` | `/jobs/:id/status` | Bearer JWT | Update job tracking status |
+| `DELETE` | `/jobs/:id` | Bearer JWT | Delete saved job & associated analyses |
+| `POST` | `/jobs/:id/analyze` | Bearer JWT | Analyze selected resume against job |
+| `GET` | `/jobs/:id/analyses` | Bearer JWT | Retrieve historical analyses for a job |
+| `GET` | `/analyses/:id` | Bearer JWT | Retrieve a specific analysis report |

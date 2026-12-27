@@ -5,6 +5,8 @@ import { PublicOnlyRoute } from '@/components/auth/PublicOnlyRoute';
 import { AppLayout } from '@/layouts/AppLayout';
 import { ApplicationsPage } from '@/pages/ApplicationsPage';
 import { DashboardPage } from '@/pages/DashboardPage';
+import { JobCreatePage } from '@/pages/JobCreatePage';
+import { JobDetailPage } from '@/pages/JobDetailPage';
 import { JobMatcherPage } from '@/pages/JobMatcherPage';
 import { LearningRoadmapPage } from '@/pages/LearningRoadmapPage';
 import { LoginPage } from '@/pages/LoginPage';
@@ -36,6 +38,8 @@ export function App() {
             <Route path="/resume-analyzer" element={<ResumeAnalyzerPage />} />
             <Route path="/resume-analyzer/:id" element={<ResumeDetailPage />} />
             <Route path="/job-matcher" element={<JobMatcherPage />} />
+            <Route path="/job-matcher/new" element={<JobCreatePage />} />
+            <Route path="/job-matcher/:id" element={<JobDetailPage />} />
             <Route path="/resume-assistant" element={<ResumeAssistantPage />} />
             <Route path="/applications" element={<ApplicationsPage />} />
             <Route path="/learning-roadmap" element={<LearningRoadmapPage />} />

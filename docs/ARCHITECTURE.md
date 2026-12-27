@@ -51,6 +51,15 @@ Career Copilot is an npm-workspaces monorepo with a strict separation between th
 3. **Deterministic Parsing (`services/resumeParser.service.ts`):** Uses heading-based section detection, regex patterns, and a categorized skill dictionary to populate `personalInfo`, `education`, `experience`, `projects`, `skills`, and `confidence`. Unmatched fields are left empty rather than invented.
 4. **Private Storage (`services/storage.service.ts`):** Saves files under `RESUME_STORAGE_DIR` (outside `frontend/`) using UUID filenames and path-traversal checks. Modularized so it can be swapped for S3/GCS later.
 
+## Job Description Intelligence & Matching (Phase 3)
+
+1. **Shared Skill Normalization (`utils/skills.ts`):** Canonical skill dictionary and alias mapping (`JS` → `JavaScript`, `TS` → `TypeScript`, `Postgres` → `PostgreSQL`, etc.) shared across resume parsing, job parsing, and matching.
+2. **Job Parsing (`services/jobParser.service.ts`):** Extracts required vs. preferred skills, categorized tech stack, qualifications, experience requirements, responsibilities, and keywords from pasted job descriptions.
+3. **Explainable Matching Engine (`config/scoring.ts`, `services/matching.service.ts`):**
+   - Configurable weights: Required Skills (`40%`), Preferred Skills (`15%`), Experience Relevance (`20%`), Education & Qualifications (`15%`), Keyword Relevance (`10%`).
+   - Produces a `0–100` score with per-dimension explanations, matched/missing skills, qualification/experience comparisons, factual recommendations, and an explicit deterministic-estimate disclaimer.
+4. **Historical Analyses (`models/JobAnalysis.ts`):** Every `POST /api/v1/jobs/:id/analyze` verifies ownership of both the job and the selected resume, and stores a timestamped snapshot so users can compare results across multiple resumes over time.
+
 ## Token Lifecycle & Rotation
 
 1. **Access Token:** Short-lived HS256 JWT (`15m` default) containing `{ sub: userId, type: 'access' }`. Verified by `authenticate` middleware, which also checks `user.isActive`.
