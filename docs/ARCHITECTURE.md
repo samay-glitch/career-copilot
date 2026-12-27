@@ -39,6 +39,18 @@ Career Copilot is an npm-workspaces monorepo with a strict separation between th
 - `userId` (indexed ref to `User`), `familyId` (UUID string, indexed), `tokenHash` (SHA-256 hex, unique index), `expiresAt` (TTL index `expireAfterSeconds: 0`), `revokedAt` (nullable), `replacedByTokenId` (nullable ref), `userAgent`, `ipAddress`, `createdAt`.
 - Raw opaque refresh tokens (48 random bytes, `base64url`) are never persisted in MongoDB.
 
+### `Resume`
+- `userId` (indexed ref to `User`), `originalFileName`, `storedFileName` (server-generated UUID + ext), `fileType` (`pdf` | `docx`), `mimeType`, `fileSize`, `storageKey` (`select: false`, never returned in API responses), `extractedText`, `parsedData`, `parsingStatus`, `parsingError`, `isPrimary`, `createdAt`, `updatedAt`.
+- Indexes: `{ userId: 1, createdAt: -1 }` and `{ userId: 1, isPrimary: 1 }`.
+- Every `/api/v1/resumes/*` query scopes by `{ _id, userId }` so users can never read, edit, or delete another user's resume.
+
+## Resume Intelligence Pipeline (Phase 2)
+
+1. **Upload Validation (`middleware/upload.ts`):** `multer.memoryStorage()` enforces a 5 MB file limit, extension/MIME checks, and magic-byte validation (`%PDF-` for PDF, `PK\x03\x04` ZIP signature for DOCX) before writing anything to disk.
+2. **Text Extraction (`services/textExtraction.service.ts`):** Extracts normalized text using `pdf-parse` (PDF) and `mammoth` (DOCX), rejecting empty or corrupted documents with `422`.
+3. **Deterministic Parsing (`services/resumeParser.service.ts`):** Uses heading-based section detection, regex patterns, and a categorized skill dictionary to populate `personalInfo`, `education`, `experience`, `projects`, `skills`, and `confidence`. Unmatched fields are left empty rather than invented.
+4. **Private Storage (`services/storage.service.ts`):** Saves files under `RESUME_STORAGE_DIR` (outside `frontend/`) using UUID filenames and path-traversal checks. Modularized so it can be swapped for S3/GCS later.
+
 ## Token Lifecycle & Rotation
 
 1. **Access Token:** Short-lived HS256 JWT (`15m` default) containing `{ sub: userId, type: 'access' }`. Verified by `authenticate` middleware, which also checks `user.isActive`.

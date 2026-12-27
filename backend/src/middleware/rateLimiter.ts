@@ -34,3 +34,15 @@ export function createRefreshRateLimiter(maxRequests = env.REFRESH_RATE_LIMIT_MA
     ),
   });
 }
+
+export function createResumeRateLimiter(maxRequests = env.RESUME_RATE_LIMIT_MAX) {
+  return rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: maxRequests,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: createRateLimitResponse(
+      'Too many resume requests. Please try again later.',
+    ),
+  });
+}

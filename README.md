@@ -2,25 +2,24 @@
 
 An AI-powered career and internship management SaaS built with a modular TypeScript monorepo (`frontend/` and `backend/`).
 
-> **Current Status:** Phase 1 complete (`v0.2.0`). Full-stack authentication and user management (registration, login, JWT access tokens, opaque refresh-token rotation with reuse detection, HttpOnly cookies, protected routes, and profile management) are implemented and tested alongside the responsive dashboard shell. Resume analysis, job matching, and Gemini AI workflows are planned for upcoming milestones.
+> **Current Status:** Phase 2 complete (`v0.3.0`). Authentication, user profile management, and deterministic Resume Intelligence (PDF/DOCX upload, private storage, text extraction, structured section parsing, manual editing, primary selection, and safe deletion) are implemented and tested. Job matching and Gemini AI workflows are planned for upcoming milestones.
 
-## Implemented Features (Phase 1)
+## Implemented Features (Phases 1–2)
 
 - **Authentication & Sessions:** Registration, login, logout (single device & all devices), JWT access tokens (in-memory on frontend), and opaque refresh-token rotation stored as SHA-256 hashes in MongoDB.
-- **Security Controls:** `bcrypt` password hashing, Zod 4 request/env validation, `helmet` headers, explicit `CORS_ORIGIN` allowlist with credentials, `Origin`/`Referer` CSRF protection on cookie endpoints, and `express-rate-limit` on auth/refresh routes.
+- **Resume Intelligence:** Multipart PDF/DOCX upload (5 MB max, extension + MIME + magic-byte validation), private local storage, deterministic text extraction (`pdf-parse` & `mammoth`), structured parsing (personal info, education, experience, projects, categorized skills), manual editing, primary resume management, and safe file deletion.
+- **Security Controls:** `bcrypt` password hashing, Zod 4 request/env validation, `helmet` headers, explicit `CORS_ORIGIN` allowlist with credentials, `Origin`/`Referer` CSRF protection on cookie endpoints, per-user ownership enforcement, and `express-rate-limit` on auth/refresh/resume endpoints.
 - **Profile Management:** Authenticated `GET /api/v1/auth/me` and `PATCH /api/v1/auth/me` persisted in MongoDB.
 - **Frontend Shell & Guards:** Protected routes, public-only auth routes (`/login`, `/register`), automatic session restoration on reload via `/auth/refresh`, single-flight Axios 401 refresh & retry, multi-tab logout sync via `BroadcastChannel`, light/dark theme persistence, and responsive layout.
 
 ## Planned Features
 
-1. Resume PDF/DOCX upload and parsing
-2. Resume intelligence and skill extraction
-3. Job description matching and ATS scoring
-4. Gemini-powered contextual resume analysis
-5. Resume bullet point improvement assistant
-6. Internship and job application tracking
-7. Interview and deadline tracking
-8. Skill gap identification and personalized learning roadmaps
+1. Job description matching and ATS scoring
+2. Gemini-powered contextual resume analysis
+3. Resume bullet point improvement assistant
+4. Internship and job application tracking
+5. Interview and deadline tracking
+6. Skill gap identification and personalized learning roadmaps
 
 ## Technology Stack
 
@@ -63,6 +62,9 @@ cp backend/.env.example backend/.env
 - `BCRYPT_SALT_ROUNDS` — Bcrypt work factor (default: `12`)
 - `AUTH_RATE_LIMIT_MAX` — Max requests per 15 min on `/login` & `/register` (default: `20`)
 - `REFRESH_RATE_LIMIT_MAX` — Max requests per 15 min on `/refresh` (default: `60`)
+- `RESUME_RATE_LIMIT_MAX` — Max resume uploads per 15 min (default: `30`)
+- `RESUME_STORAGE_DIR` — Private directory for uploaded resumes (default: `./storage/resumes`)
+- `RESUME_MAX_FILE_SIZE_BYTES` — Max upload size in bytes (default: `5242880` / 5 MB)
 
 ## Development & Testing Commands
 
@@ -98,3 +100,10 @@ npm run test:backend
 | `POST` | `/auth/logout-all` | Bearer JWT | Revoke all active refresh sessions for user |
 | `GET` | `/auth/me` | Bearer JWT | Retrieve current user's safe profile |
 | `PATCH` | `/auth/me` | Bearer JWT | Update allowed profile fields |
+| `POST` | `/resumes` | Bearer JWT | Upload PDF/DOCX resume & run deterministic extraction |
+| `GET` | `/resumes` | Bearer JWT | List current user's uploaded resumes |
+| `GET` | `/resumes/:id` | Bearer JWT | Retrieve resume details & extracted text preview |
+| `GET` | `/resumes/:id/analysis` | Bearer JWT | Retrieve parsed resume analysis |
+| `PATCH` | `/resumes/:id/analysis` | Bearer JWT | Manually update parsed resume sections |
+| `PATCH` | `/resumes/:id/primary` | Bearer JWT | Set a resume as the user's primary resume |
+| `DELETE` | `/resumes/:id` | Bearer JWT | Delete a resume and its private stored file |

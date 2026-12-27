@@ -10,6 +10,7 @@ import { LearningRoadmapPage } from '@/pages/LearningRoadmapPage';
 import { LoginPage } from '@/pages/LoginPage';
 import { RegisterPage } from '@/pages/RegisterPage';
 import { ResumeAnalyzerPage } from '@/pages/ResumeAnalyzerPage';
+import { ResumeDetailPage } from '@/pages/ResumeDetailPage';
 import { ResumeAssistantPage } from '@/pages/ResumeAssistantPage';
 import { SettingsPage } from '@/pages/SettingsPage';
 import { useAuthStore } from '@/stores/useAuthStore';
@@ -33,6 +34,7 @@ export function App() {
           <Route element={<AppLayout />}>
             <Route path="/" element={<DashboardPage />} />
             <Route path="/resume-analyzer" element={<ResumeAnalyzerPage />} />
+            <Route path="/resume-analyzer/:id" element={<ResumeDetailPage />} />
             <Route path="/job-matcher" element={<JobMatcherPage />} />
             <Route path="/resume-assistant" element={<ResumeAssistantPage />} />
             <Route path="/applications" element={<ApplicationsPage />} />

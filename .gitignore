@@ -33,3 +33,7 @@ Thumbs.db
 
 # Testing & coverage
 coverage/
+
+# Private uploaded files (resumes)
+backend/storage/
+storage/

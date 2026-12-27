@@ -1,3 +1,4 @@
+import path from 'node:path';
 import dotenv from 'dotenv';
 import { z } from 'zod';
 
@@ -25,6 +26,22 @@ const envSchema = z.object({
     .transform((val) => (val === undefined ? undefined : val === 'true')),
   AUTH_RATE_LIMIT_MAX: z.coerce.number().int().min(1).max(1000).default(20),
   REFRESH_RATE_LIMIT_MAX: z.coerce.number().int().min(1).max(1000).default(60),
+  RESUME_STORAGE_DIR: z
+    .string()
+    .trim()
+    .optional()
+    .transform((val) =>
+      val && val.length > 0
+        ? path.resolve(val)
+        : path.resolve(process.cwd(), 'storage', 'resumes'),
+    ),
+  RESUME_MAX_FILE_SIZE_BYTES: z.coerce
+    .number()
+    .int()
+    .min(1024)
+    .max(25 * 1024 * 1024)
+    .default(5 * 1024 * 1024),
+  RESUME_RATE_LIMIT_MAX: z.coerce.number().int().min(1).max(1000).default(30),
 });
 
 const parsed = envSchema.safeParse(process.env);
